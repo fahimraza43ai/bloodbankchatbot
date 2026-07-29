@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow">
+  <title>SALOMI Trainer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #f28d2c;
+      --primary-dark: #d97a15;
+      --primary-tint: #fdf1e2;
+      --ink: #333333;
+      --ink-soft: #444444;
+      --ink-muted: #7d7d7d;
+      --surface: #ffffff;
+      --canvas-top: #fdfaf6;
+      --canvas-bottom: #f7f3ee;
+      --line: #ece5db;
+      --danger: #d0453a;
+      --danger-tint: #fbeae8;
+      --success: #2f8a4d;
+
+      --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+      --font-body: "Inter", "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-body);
+      background: linear-gradient(180deg, var(--canvas-top), var(--canvas-bottom));
+      color: var(--ink);
+    }
+
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .brand .sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: .04em;
+      margin-left: 4px;
+    }
+
+    .chat-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--primary-dark);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: background .15s ease;
+    }
+    .chat-link:hover { background: var(--primary-tint); }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 5% 80px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      margin: 4px 0 2px;
+    }
+
+    .lede {
+      color: var(--ink-muted);
+      font-size: 14px;
+      margin: 0 0 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .card h2 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      margin: 0 0 4px;
+    }
+
+    .card .hint {
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      margin: 0 0 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin: 14px 0 6px;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--canvas-top);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s ease;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+
+    textarea { min-height: 90px; line-height: 1.5; }
+    textarea.small { min-height: 60px; }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 13.5px;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: opacity .15s ease, transform .05s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--primary-tint); }
+
+    .btn-danger {
+      background: var(--danger-tint);
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: #f7d9d6; }
+
+    .status-msg {
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+    .status-msg.show { opacity: 1; }
+    .status-msg.ok { color: var(--success); }
+    .status-msg.err { color: var(--danger); }
+
+    .text-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: var(--canvas-top);
+    }
+
+    .text-item-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .text-item-head input[type="text"] {
+      flex: 1;
+      font-weight: 600;
+      background: var(--surface);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+    .icon-btn:hover { background: var(--primary-tint); color: var(--ink); }
+    .icon-btn.danger:hover { background: var(--danger-tint); color: var(--danger); }
+
+    .empty-note {
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-style: italic;
+      padding: 6px 2px 2px;
+    }
+
+    #addTextBtn { margin-top: 4px; }
+    #addImageBtn, #addVideoBtn { margin-top: 4px; }
+
+    .field-mini-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 10px 0 4px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .field-mini-label:first-of-type { margin-top: 0; }
+
+    .media-preview {
+      max-width: 140px;
+      max-height: 90px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-top: 8px;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Lock overlay */
+    #lockOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(40,30,20,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    #lockOverlay .lock-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    }
+    #lockOverlay h3 {
+      font-family: var(--font-display);
+      margin: 4px 0 14px;
+    }
+    #lockOverlay input {
+      margin-bottom: 12px;
+    }
+    #lockOverlay .lock-err {
+      color: var(--danger);
+      font-size: 12.5px;
+      min-height: 16px;
+      margin-bottom: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand"><span class="dot"></span>SALOMI <span class="sub">TRAINER</span></div>
+    <a class="chat-link" href="/">&larr; Back to chat</a>
+  </div>
+
+  <main>
+    <h1>Train SALOMI</h1>
+    <p class="lede">Update what SALOMI knows and how it behaves. Changes save straight to the live chatbot &mdash; no restart needed.</p>
+
+    <div class="card">
+      <h2>Company overview</h2>
+      <p class="hint">The core description of your business that SALOMI introduces itself with.</p>
+      <textarea id="companyOverview" placeholder="e.g. We are a Karachi-based agency specializing in..."></textarea>
+
+      <label for="trainerName">Trainer name</label>
+      <input type="text" id="trainerName" placeholder="e.g. Fahim" />
+
+      <label for="additionalServices">Additional services</label>
+      <textarea id="additionalServices" class="small" placeholder="List any extra services SALOMI should mention"></textarea>
+
+      <label for="customGuidelines">Custom guidelines</label>
+      <textarea id="customGuidelines" placeholder="Tone, dos & don'ts, escalation rules, anything SALOMI should always follow"></textarea>
+
+      <div class="row-actions">
+        <button class="btn-primary" id="saveCoreBtn">Save changes</button>
+        <span class="status-msg" id="coreStatus"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Training texts</h2>
+      <p class="hint">Extra knowledge SALOMI is trained on &mdash; FAQs, policies, product info, anything you want it to reference.</p>
+      <div id="textsList"></div>
+      <div id="textsEmpty" class="empty-note hidden">No training texts yet. Add your first one below.</div>
+      <button class="btn-ghost" id="addTextBtn">+ Add training text</button>
+    </div>
+
+    <div class="card">
+      <h2>Images</h2>
+      <p class="hint">When a user's message matches the keywords, SALOMI shows this image automatically &mdash; no AI involved in the decision, so it's instant and free. Keywords: comma-separated, case-insensitive.</p>
+      <div id="imagesList"></div>
+      <div id="imagesEmpty" class="empty-note hidden">No images yet. Add your first one below.</div>
+      <button class="btn-ghost" id="addImageBtn">+ Add image</button>
+    </div>
+
+    <div class="card">
+      <h2>Videos</h2>
+      <p class="hint">Same idea as images &mdash; keyword match triggers the video link in SALOMI's reply automatically.</p>
+      <div id="videosList"></div>
+      <div id="videosEmpty" class="empty-note hidden">No videos yet. Add your first one below.</div>
+      <button class="btn-ghost" id="addVideoBtn">+ Add video</button>
+    </div>
+  </main>
+
+  <div id="lockOverlay" class="hidden">
+    <div class="lock-card">
+      <h3>Trainer access</h3>
+      <input type="text" id="lockInput" placeholder="Enter access key" />
+      <div class="lock-err" id="lockErr"></div>
+      <button class="btn-primary" id="lockSubmit" style="width:100%;">Unlock</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY_STORAGE = "salomi_trainer_key";
+    let trainerKey = localStorage.getItem(KEY_STORAGE) || "";
+    let currentData = null;
+
+    function authHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (trainerKey) h["X-Trainer-Key"] = trainerKey;
+      return h;
+    }
+
+    function flashStatus(el, message, ok) {
+      el.textContent = message;
+      el.classList.remove("ok", "err");
+      el.classList.add(ok ? "ok" : "err", "show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    async function checkAuthRequired() {
+      const res = await fetch("/trainer/api/auth-status");
+      const data = await res.json();
+      return data.password_required;
+    }
+
+    function showLock(errMsg) {
+      document.getElementById("lockOverlay").classList.remove("hidden");
+      document.getElementById("lockErr").textContent = errMsg || "";
+    }
+
+    function hideLock() {
+      document.getElementById("lockOverlay").classList.add("hidden");
+    }
+
+    async function tryUnlock() {
+      const val = document.getElementById("lockInput").value.trim();
+      trainerKey = val;
+      const ok = await loadData(true);
+      if (ok) {
+        localStorage.setItem(KEY_STORAGE, trainerKey);
+        hideLock();
+      } else {
+        document.getElementById("lockErr").textContent = "Incorrect key, try again.";
+      }
+    }
+
+    function renderCore(data) {
+      document.getElementById("companyOverview").value = data.company_overview || "";
+      document.getElementById("trainerName").value = data.trainer_name || "";
+      document.getElementById("additionalServices").value = data.additional_services || "";
+      document.getElementById("customGuidelines").value = data.custom_guidelines || "";
+    }
+
+    function renderTexts(data) {
+      const list = document.getElementById("textsList");
+      const empty = document.getElementById("textsEmpty");
+      list.innerHTML = "";
+      const texts = data.uploaded_texts || [];
+      if (texts.length === 0) {
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      texts.forEach((item, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "text-item";
+
+        const head = document.createElement("div");
+        head.className = "text-item-head";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.value = item.filename || "";
+        nameInput.placeholder = "Title";
+        nameInput.addEventListener("change", () => saveText(index, nameInput.value, contentArea.value, itemStatus));
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "icon-btn";
+        saveBtn.title = "Save this entry";
+        saveBtn.textContent = "💾";
+        saveBtn.addEventListener("click", () => saveText(index, nameInput.value, contentArea.value, itemStatus));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "icon-btn danger";
+        delBtn.title = "Delete this entry";
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", () => deleteText(index));
+
+        const itemStatus = document.createElement("span");
+        itemStatus.className = "status-msg";
+
+        head.appendChild(nameInput);
+        head.appendChild(saveBtn);
+        head.appendChild(delBtn);
+        head.appendChild(itemStatus);
+
+        const contentArea = document.createElement("textarea");
+        contentArea.value = item.content || "";
+        contentArea.placeholder = "Training text content";
+
+        wrap.appendChild(head);
+        wrap.appendChild(contentArea);
+        list.appendChild(wrap);
+      });
+    }
+
+    function renderMediaList(opts) {
+      // Shared renderer for both Images and Videos cards (same shape, different fields).
+      const { data, key, listId, emptyId, titleField, titlePlaceholder,
+              addFn, saveFn, deleteFn, isImage } = opts;
+      const list = document.getElementById(listId);
+      const empty = document.getElementById(emptyId);
+      list.innerHTML = "";
+      const items = data[key] || [];
+      if (items.length === 0) {
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      items.forEach((item, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "text-item";
+
+        const head = document.createElement("div");
+        head.className = "text-item-head";
+
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.value = item[titleField] || "";
+        titleInput.placeholder = titlePlaceholder;
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "icon-btn";
+        saveBtn.title = "Save this entry";
+        saveBtn.textContent = "💾";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "icon-btn danger";
+        delBtn.title = "Delete this entry";
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", () => deleteFn(index));
+
+        const itemStatus = document.createElement("span");
+        itemStatus.className = "status-msg";
+
+        head.appendChild(titleInput);
+        head.appendChild(saveBtn);
+        head.appendChild(delBtn);
+        head.appendChild(itemStatus);
+
+        const kwLabel = document.createElement("div");
+        kwLabel.className = "field-mini-label";
+        kwLabel.textContent = "Keywords (comma-separated)";
+
+        const kwInput = document.createElement("input");
+        kwInput.type = "text";
+        kwInput.value = item.keywords || "";
+        kwInput.placeholder = isImage ? "e.g. vr, virtual reality, vr training" : "e.g. gate pass, visitor entry";
+
+        const urlLabel = document.createElement("div");
+        urlLabel.className = "field-mini-label";
+        urlLabel.textContent = "Link URL";
+
+        const urlInput = document.createElement("input");
+        urlInput.type = "text";
+        urlInput.value = item.url || "";
+        urlInput.placeholder = "https://...";
+
+        const doSave = () => saveFn(index, titleInput.value, kwInput.value, urlInput.value, itemStatus);
+        titleInput.addEventListener("change", doSave);
+        kwInput.addEventListener("change", doSave);
+        urlInput.addEventListener("change", doSave);
+        saveBtn.addEventListener("click", doSave);
+
+        wrap.appendChild(head);
+        wrap.appendChild(kwLabel);
+        wrap.appendChild(kwInput);
+        wrap.appendChild(urlLabel);
+        wrap.appendChild(urlInput);
+
+        if (isImage && item.url) {
+          const preview = document.createElement("img");
+          preview.className = "media-preview";
+          preview.src = item.url;
+          preview.alt = item.caption || "";
+          preview.onerror = () => { preview.style.display = "none"; };
+          wrap.appendChild(preview);
+        }
+
+        list.appendChild(wrap);
+      });
+    }
+
+    function renderImages(data) {
+      renderMediaList({
+        data, key: "image_library", listId: "imagesList", emptyId: "imagesEmpty",
+        titleField: "caption", titlePlaceholder: "Caption (e.g. VR Training Module)",
+        saveFn: saveImage, deleteFn: deleteImage, isImage: true
+      });
+    }
+
+    function renderVideos(data) {
+      renderMediaList({
+        data, key: "video_library", listId: "videosList", emptyId: "videosEmpty",
+        titleField: "name", titlePlaceholder: "Video name (e.g. Gate Pass Out)",
+        saveFn: saveVideo, deleteFn: deleteVideo, isImage: false
+      });
+    }
+
+    function render(data) {
+      currentData = data;
+      renderCore(data);
+      renderTexts(data);
+      renderImages(data);
+      renderVideos(data);
+    }
+
+    async function loadData(silent) {
+      try {
+        const res = await fetch("/trainer/api/data", { headers: authHeaders() });
+        if (res.status === 401) {
+          if (!silent) showLock();
+          return false;
+        }
+        const data = await res.json();
+        render(data);
+        return true;
+      } catch (e) {
+        if (!silent) console.error(e);
+        return false;
+      }
+    }
+
+    async function saveCore() {
+      const btn = document.getElementById("saveCoreBtn");
+      const status = document.getElementById("coreStatus");
+      btn.disabled = true;
+      try {
+        const payload = {
+          company_overview: document.getElementById("companyOverview").value,
+          trainer_name: document.getElementById("trainerName").value,
+          additional_services: document.getElementById("additionalServices").value,
+          custom_guidelines: document.getElementById("customGuidelines").value
+        };
+        const res = await fetch("/trainer/api/data", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 401) { showLock(); return; }
+        if (!res.ok) throw new Error("Save failed");
+        const data = await res.json();
+        currentData = data.data;
+        flashStatus(status, "Saved — live in chat now", true);
+      } catch (e) {
+        flashStatus(status, "Could not save", false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function addText() {
+      const res = await fetch("/trainer/api/texts", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ filename: "New training text", content: "" })
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Could not add training text: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      render(data.data);
+    }
+
+    async function saveText(index, filename, content, statusEl) {
+      if (statusEl) { statusEl.textContent = "Saving…"; statusEl.classList.remove("ok","err"); statusEl.classList.add("show"); }
+      const res = await fetch(`/trainer/api/texts/${index}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({ filename, content })
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (statusEl) flashStatus(statusEl, "Not saved", false);
+        else alert("Could not save training text: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      currentData = data.data;
+      if (statusEl) flashStatus(statusEl, "Saved ✓", true);
+    }
+
+    async function deleteText(index) {
+      if (!confirm("Delete this training text?")) return;
+      const res = await fetch(`/trainer/api/texts/${index}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Could not delete training text: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      render(data.data);
+    }
+
+    async function addImage() {
+      const res = await fetch("/trainer/api/images", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ caption: "New image", keywords: "", url: "" })
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Could not add image: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      render(data.data);
+    }
+
+    async function saveImage(index, caption, keywords, url, statusEl) {
+      if (statusEl) { statusEl.textContent = "Saving…"; statusEl.classList.remove("ok","err"); statusEl.classList.add("show"); }
+      const res = await fetch(`/trainer/api/images/${index}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({ caption, keywords, url })
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (statusEl) flashStatus(statusEl, "Not saved", false);
+        else alert("Could not save image: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      currentData = data.data;
+      renderImages(currentData); // refresh preview thumbnail
+      if (statusEl) flashStatus(statusEl, "Saved ✓", true);
+    }
+
+    async function deleteImage(index) {
+      if (!confirm("Delete this image?")) return;
+      const res = await fetch(`/trainer/api/images/${index}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Could not delete image: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      render(data.data);
+    }
+
+    async function addVideo() {
+      const res = await fetch("/trainer/api/videos", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ name: "New video", keywords: "", url: "" })
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Could not add video: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      render(data.data);
+    }
+
+    async function saveVideo(index, name, keywords, url, statusEl) {
+      if (statusEl) { statusEl.textContent = "Saving…"; statusEl.classList.remove("ok","err"); statusEl.classList.add("show"); }
+      const res = await fetch(`/trainer/api/videos/${index}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({ name, keywords, url })
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (statusEl) flashStatus(statusEl, "Not saved", false);
+        else alert("Could not save video: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      currentData = data.data;
+      if (statusEl) flashStatus(statusEl, "Saved ✓", true);
+    }
+
+    async function deleteVideo(index) {
+      if (!confirm("Delete this video?")) return;
+      const res = await fetch(`/trainer/api/videos/${index}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      if (res.status === 401) { showLock(); return; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert("Could not delete video: " + (err.error || res.status));
+        return;
+      }
+      const data = await res.json();
+      render(data.data);
+    }
+
+    document.getElementById("saveCoreBtn").addEventListener("click", saveCore);
+    document.getElementById("addTextBtn").addEventListener("click", addText);
+    document.getElementById("addImageBtn").addEventListener("click", addImage);
+    document.getElementById("addVideoBtn").addEventListener("click", addVideo);
+    document.getElementById("lockSubmit").addEventListener("click", tryUnlock);
+    document.getElementById("lockInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+
+    (async function init() {
+      const needsAuth = await checkAuthRequired();
+      if (needsAuth) {
+        const ok = await loadData(true);
+        if (!ok) showLock();
+      } else {
+        await loadData();
+      }
+    })();
+  </script>
+</body>
+</html>
